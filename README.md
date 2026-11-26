@@ -18,7 +18,7 @@
 
 ## GitHub Actions দিয়ে APK তৈরি (কম্পিউটারে Android Studio লাগবে না)
 
-`.github/workflows/android-apk.yml` বর্তমান `arena/**` শাখায় push হলে নিজে থেকেই Java 17 ও Android SDK সেট করে build/test চালিয়ে installable debug APK বানায়। GitHub-এ এই branch push করার পর:
+`.github/workflows/android-apk.yml` বর্তমান `arena/**` শাখায় push হলে নিজে থেকেই Java 21 ও Android SDK সেট করে build/test চালিয়ে installable debug APK বানায়। GitHub-এ এই branch push করার পর:
 
 1. রিপোজিটরির **Actions** ট্যাবে যান।
 2. সফল **Android APK** workflow run খুলুন।
@@ -32,7 +32,7 @@ APK-টি ওয়েবসাইটের `/download` পেজে এক-ক
 
 Android Studio ইনস্টল থাকা কম্পিউটারে:
 
-1. Android Studio-র SDK Manager থেকে **Android SDK Platform 35** এবং Android Build Tools ইনস্টল করুন; Android Studio-র JDK 17 ব্যবহার করুন।
+1. Android Studio-র SDK Manager থেকে **Android SDK Platform 35** এবং Android Build Tools ইনস্টল করুন; Android Studio-র JDK 21 ব্যবহার করুন।
 2. Node.js 20 বা তার পরের LTS সংস্করণ ইনস্টল করুন।
 3. রিপোজিটরির root-এ চালান:
    ```bash

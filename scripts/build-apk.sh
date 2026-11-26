@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 if ! command -v java >/dev/null 2>&1; then
-  echo "Java (JDK 17) is required. Install Android Studio or a JDK 17 and retry." >&2
+  echo "Java (JDK 21) is required. Install Android Studio or a JDK 21 and retry." >&2
   exit 1
 fi
 npm run build
