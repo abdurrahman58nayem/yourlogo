@@ -2,7 +2,7 @@
 
 বাংলা ভাষার ব্যক্তিগত/অনলাইন-ব্যবসার টাকা-পয়সার হিসাব। React + Vite web client Capacitor Android shell-এর মধ্যে চলে। হিসাবের মূল ডেটা IndexedDB-তে (Android অ্যাপের নিজস্ব private storage) থাকে; ইন্টারনেট না থাকলেও এন্ট্রি, ব্যালেন্স ও রিপোর্ট কাজ করে।
 
-> **এই রিপোজিটরিতে এখনো APK ফাইল নেই।** এই build sandbox-এ Java/JDK ও Android SDK ইনস্টল নেই, তাই APK build চালানো যায়নি। APK build script ও native Android project প্রস্তুত আছে। Google Drive OAuth-ও এখন সেটআপ করা হয়নি; অ্যাপ সেটি চালু বা সফল হয়েছে বলে দাবি করে না।
+> APK-টি GitHub Release থেকে ডাউনলোড হয়; APK binary রিপোজিটরিতে রাখা হয় না। Google Drive OAuth এখনো সেটআপ করা হয়নি; অ্যাপ Drive backup চালু বা সফল হয়েছে বলে দাবি করে না।
 
 ## আগে যা তৈরি হয়েছে
 
@@ -14,19 +14,13 @@
 - এনক্রিপ্টেড ফাইল ব্যাকআপ ও restore (AES-256-GCM; PBKDF2-SHA256)। পাসওয়ার্ড ভুললে ফাইল উদ্ধার সম্ভব নয়।
 - ঐচ্ছিক PIN স্ক্রিন-লক। এটি local database encrypt করে না; ফোনের screen lock-ও চালু রাখুন।
 - Native Android local-notification reminder integration; Android permission, battery settings ও exact-alarm/device behavior-এর কারণে notification নিশ্চিত সময়ে আসবে—এমন নিশ্চয়তা নেই।
-- Vercel-এ প্রকাশযোগ্য `/download` landing page. APK file যুক্ত না হওয়া পর্যন্ত download button ইচ্ছাকৃতভাবে নিষ্ক্রিয় দেখায়।
+- `/download` পেজে সর্বশেষ সফল build-এর GitHub Release APK-তে সরাসরি ডাউনলোড লিংক।
 
-## GitHub Actions দিয়ে APK তৈরি (কম্পিউটারে Android Studio লাগবে না)
+## GitHub Actions দিয়ে APK তৈরি ও এক-ক্লিকে ডাউনলোড
 
-`.github/workflows/android-apk.yml` বর্তমান `arena/**` শাখায় push হলে নিজে থেকেই Java 21 ও Android SDK সেট করে build/test চালিয়ে installable debug APK বানায়। GitHub-এ এই branch push করার পর:
+`.github/workflows/android-apk.yml` বর্তমান `arena/**` শাখায় push হলে Java 21 ও Android SDK সেট করে test/build চালায়। সফল হলে APK-টি ৩০ দিনের workflow artifact-এর পাশাপাশি GitHub Release-এ প্রকাশ করে। ওয়েবসাইটের `/download` পেজের বোতাম সর্বশেষ release-এর APK সরাসরি ডাউনলোড করে।
 
-1. রিপোজিটরির **Actions** ট্যাবে যান।
-2. সফল **Android APK** workflow run খুলুন।
-3. **Artifacts** থেকে `amar-hishab-debug-apk` ডাউনলোড করে ZIP খুলুন; ভেতরের `app-debug.apk` ফোনে কপি করে ইনস্টল করুন।
-
-Workflow manually **Actions → Android APK → Run workflow** থেকেও চালানো যায়—workflow file-টি branch-এ push হওয়ার পর। কোনো Google credential বা release keystore লাগে না। Artifact ৩০ দিন রাখা হবে।
-
-APK-টি ওয়েবসাইটের `/download` পেজে এক-ক্লিক লিংক করতে হলে build artifact-টি `public/downloads/amar-hishab.apk`-এ রাখতে হবে এবং Vercel-এ নতুন deploy করতে হবে। GitHub Actions artifact নিজে থেকে Vercel-এ deploy হয় না।
+Workflow manually **Actions → Android APK → Run workflow** থেকেও চালানো যায়। কোনো Google credential বা release keystore লাগে না। GitHub Actions-এর `GITHUB_TOKEN` release তৈরি করতে ব্যবহৃত হয়।
 
 ## কম্পিউটারে সরাসরি APK তৈরি
 
@@ -49,8 +43,8 @@ Debug signing key/installation পরিচয় একই রাখতে হ�
 ## Vercel-এ APK ডাউনলোড সাইট
 
 - `npm run build` → Vercel-এ deploy করার static output `dist/`।
-- APK তৈরির পর build script সেটিকে `public/downloads/amar-hishab.apk`-এ রাখে এবং আবার web build করে। Vercel deploy করলে `/download` পেজের APK button সক্রিয় হবে।
-- এই repository থেকে Vercel-এ প্রকাশ করা হয়নি; Vercel project/account ও deployment authorization এই কাজের পরিবেশে সংযুক্ত নেই। Vercel-এ project import করে root directory-তে `npm run build` এবং output directory `dist` ব্যবহার করুন।
+- APK build workflow প্রতিবার সফল হলে নতুন public GitHub Release তৈরি করে; `/download` পেজের বোতাম সর্বশেষ APK-তে যায়।
+- GitHub-এ branch push হলে Vercel-এ preview deploy তৈরি হয়। Production-এ প্রকাশ করতে Vercel project-এর Production Branch-এ merge/publish করতে হবে। Root directory `.` এবং output directory `dist` রাখুন.
 
 ## লোকাল উন্নয়ন ও পরীক্ষা
 
