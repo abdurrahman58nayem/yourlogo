@@ -56,7 +56,7 @@ jobs:
           ./gradlew --no-daemon assembleDebug --stacktrace > ../gradle-build.log 2>&1
           result=$?
           if [ "$result" -ne 0 ]; then
-            details="$(tail -c 12000 ../gradle-build.log | tr '\n' ' ' | tr '\r' ' ')"
+            details="$( { grep -E -A 5 'FAILURE:|What went wrong|Execution failed|Could not|error:' ../gradle-build.log | tail -n 100; tail -n 25 ../gradle-build.log | tail -c 5000; } | awk 'BEGIN { ORS=" " } { print }')"
             echo "::error title=Gradle build failed::$details"
             cat ../gradle-build.log
             exit "$result"
