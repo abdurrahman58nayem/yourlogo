@@ -1,0 +1,11 @@
+import React, { useState } from 'react';
+import { Banknote, Check, CircleAlert, Info, Landmark, Smartphone, Wallet } from 'lucide-react';
+import { taka, toMinor } from './domain.js';
+import { AccountIcon } from './widgets.jsx';
+export default function SetupWizard({state,update}){
+ const [amounts,setAmounts]=useState(()=>Object.fromEntries(state.accounts.map(a=>[a.id,String(a.opening/100)])));
+ const [names,setNames]=useState(()=>Object.fromEntries(state.accounts.map(a=>[a.id,a.name])));
+ const [error,setError]=useState('');
+ function save(e){e.preventDefault();setError('');for(const a of state.accounts){const n=Number(amounts[a.id]||0);if(!Number.isFinite(n)||n<0){setError('প্রতিটি মাধ্যমের শুরুর টাকা সঠিকভাবে লিখুন।');return;}}update(s=>{s.accounts.forEach(a=>{a.name=names[a.id].trim()||a.name;a.opening=toMinor(amounts[a.id])});s.settings.setupComplete=true});}
+ return <div className="setup-screen"><div className="setup-card"><div className="brand"><div className="brand-mark">মি</div><div><b>আমার হিসাব</b><small>প্রথমবারের সেটআপ</small></div></div><div className="setup-eyebrow">শুরু করার আগে</div><h1>এখন হাতে কত টাকা আছে?</h1><p>প্রতিটি মাধ্যমে বর্তমানে থাকা টাকার পরিমাণ লিখুন। সব মাধ্যম একসঙ্গে যোগ করে আপনার শুরুর ব্যালেন্স তৈরি হবে। পরে সেটিংস থেকে বদলাতে পারবেন।</p><form onSubmit={save}><div className="setup-accounts">{state.accounts.map((a,i)=><div className="setup-account" key={a.id}><AccountIcon account={a} index={i}/><input className="setup-name" value={names[a.id]} onChange={e=>setNames({...names,[a.id]:e.target.value})}/><label className="setup-money"><span>৳</span><input type="number" inputMode="decimal" min="0" step="0.01" value={amounts[a.id]} onChange={e=>setAmounts({...amounts,[a.id]:e.target.value})} placeholder="0.00"/></label></div>)}</div><div className="setup-note"><Info size={16}/><span>ক্যাশ, বিকাশ ও নগদ আলাদা থাকবে; চাইলে পরে ব্যাংক বা অন্য মাধ্যম যোগ করবেন। এখানে লেখা পরিমাণ আজকের শুরুর হিসাব।</span></div>{error&&<div className="form-error"><CircleAlert size={16}/>{error}</div>}<button className="btn primary setup-submit"><Check size={17}/> হিসাব শুরু করুন</button></form><small className="setup-privacy">তথ্য শুধু এই ফোনে থাকবে। অ্যাপ আনইনস্টল বা ডেটা মুছলে তথ্য হারাতে পারে—সেটিংস থেকে ব্যাকআপ নিন।</small></div></div>;
+}
